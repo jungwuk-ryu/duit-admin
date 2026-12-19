@@ -17,7 +17,6 @@ import UpdateEventModal from "./components/UpdateEventModal";
 import LoginPage from "./components/LoginPage";
 import { createEvent, updateEvent } from "./api/eventsClient";
 import {
-  login,
   logout,
   getStoredToken,
   setStoredToken,
@@ -143,18 +142,15 @@ export default function AppFrame() {
     }
   };
 
-  // 로그인 처리
-  const handleLogin = async (username: string, password: string) => {
+  // 로그인 완료 (신뢰 기기 또는 인증 코드 확인)
+  const handleAuthenticated = async (accessToken: string) => {
+    setStoredToken(accessToken);
+    setIsAuthenticated(true);
     try {
-      const response = await login({
-        adminId: username,
-        password: password,
-      });
-
-      setStoredToken(response.accessToken);
-      setIsAuthenticated(true);
-    } catch (error: any) {
-      throw new Error(error.message || "로그인에 실패했습니다.");
+      const hostList = await getAllHosts();
+      setHosts(hostList);
+    } catch (error) {
+      console.error("주최 기관 목록 로드 실패:", error);
     }
   };
 
@@ -202,7 +198,7 @@ export default function AppFrame() {
 
   // 로그인하지 않은 경우 로그인 페이지 표시
   if (!isAuthenticated) {
-    return <LoginPage onLogin={handleLogin} />;
+    return <LoginPage onAuthenticated={handleAuthenticated} />;
   }
 
   const content = (() => {
